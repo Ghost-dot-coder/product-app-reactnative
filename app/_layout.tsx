@@ -1,24 +1,33 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
+import { Stack, usePathname } from "expo-router";
+import './globals.css'
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import BottomBar from "./components/BottomBar";
 
-import { useColorScheme } from '@/hooks/use-color-scheme';
+export default function Layout() {
+    const pathname = usePathname();
 
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+    // Map pathname to tab key
+    let activeTab = 'orders';
+    if (pathname === '/pages/cart') activeTab = 'cart';
+    else if (pathname === '/pages/wishlist') activeTab = 'wishlist';
+    else if (pathname === '/pages/account') activeTab = 'account';
+    else if (pathname === '/pages/home') activeTab = 'home';
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+    // Show Add to Cart button only on orders (index)
+    const isOrders = pathname === '/';
 
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+    return (
+        <SafeAreaProvider>
+            <Stack
+                screenOptions={{
+                    headerShown: false,
+                }}
+            />
+            <BottomBar
+                activeTab={activeTab}
+                price={isOrders ? 115 : undefined}
+                onAddToCart={isOrders ? () => {/* handler */} : undefined}
+            />
+        </SafeAreaProvider>
+    );
 }
